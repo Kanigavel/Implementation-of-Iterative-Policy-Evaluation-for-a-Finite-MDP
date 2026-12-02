@@ -99,106 +99,64 @@ Where:
 ## Program
 
 ```python
-
 import gymnasium as gym
 import numpy as np
-```
-```PYTHON
-# Create FrozenLake environment
+
 env = gym.make("FrozenLake-v1", map_name="4x4", is_slippery=True)
-```
-```PYTHON
-# Access the unwrapped environment to use the transition model
+
 env = env.unwrapped
-```
-```PYTHON
-# Number of states and actions
+
 n_states = env.observation_space.n
 n_actions = env.action_space.n
-```
-```PYTHON
-# Parameters
+
 gamma = 0.99
 theta = 1e-8
-```
-```PYTHON
-# Random policy: each action has equal probability
+
 policy = np.ones((n_states, n_actions)) / n_actions
 
-```
-```PYTHON
-# Initialize value function
 V = np.zeros(n_states)
 
-# -------------------------------------------------
-# Policy Evaluation Function
-# -------------------------------------------------
-
 def policy_evaluation(env, policy, gamma=0.99, theta=1e-8):
-    """
-    Performs iterative policy evaluation using the Bellman expectation equation.
-
-    Parameters:
-        env    : Gymnasium FrozenLake environment
-        policy : Fixed policy to be evaluated
-        gamma  : Discount factor
-        theta  : Convergence threshold
-
-    Returns:
-        V         : Estimated state-value function
-        iteration : Number of iterations used for convergence
-    """
-    n_states = env.observation_space.n
-    n_actions = env.action_space.n
-
-    # Initialize value function
-    V = np.zeros(n_states)
-
+    V = np.zeros(env.observation_space.n)
     iteration = 0
 
     while True:
         delta = 0
 
-        # Evaluate every state
-        for state in range(n_states):
+        for state in range(env.observation_space.n):
+            v = V[state]
+            new_value = 0
 
-            v = 0
+            for action in range(env.action_space.n):
+                action_value = 0
 
-            # Loop over all possible actions
-            for action in range(n_actions):
+                for probability, next_state, reward, done in env.P[state][action]:
+                    action_value += probability * (reward + gamma * V[next_state] * (not done))
 
-                action_prob = policy[state][action]
+                new_value += policy[state][action] * action_value
 
-                # Loop over all possible transitions
-                for trans_prob, next_state, reward, done in env.P[state][action]:
-
-                    v += action_prob * trans_prob * (
-                        reward + gamma * V[next_state] * (not done)
-                    )
-
-            # Maximum change in value function
+            V[state] = new_value
             delta = max(delta, abs(v - V[state]))
-
-            # Update state value
-            V[state] = v
 
         iteration += 1
 
-        # Check convergence
         if delta < theta:
             break
+
     return V, iteration
-```
-```PYTHON
+
 V, iterations = policy_evaluation(env, policy, gamma, theta)
 
-print("Name: Kanigavel M            ")
-print("Register Number: 212224240070    ")
+print("Name:            Kanigavel M")
+print("Register Number: 212224240070")
 print("Number of iterations:", iterations)
+
 print("\nState-Value Function:")
 print(V)
-print("Name: Kanigavel M            ")
-print("Register Number: 212224240070    ")
+
+print("Name:            Kanigavel M")
+print("Register Number: 212224240070")
+
 print("\nState-Value Function as 4x4 Grid:")
 print(np.round(V.reshape(4, 4), 4))
 
@@ -207,7 +165,8 @@ env.close()
 ---
 
 ## Output
-<img width="581" height="298" alt="image" src="https://github.com/user-attachments/assets/906da7f5-9535-4634-acc1-d5d5f68fc7b9" />
+<img width="624" height="318" alt="image" src="https://github.com/user-attachments/assets/35e4d89f-bef0-45eb-8f7d-512437ca4637" />
+
 
 
 
@@ -217,15 +176,17 @@ env.close()
 
 Iterative policy evaluation was implemented successfully using the Gymnasium FrozenLake environment. The state-value function for the fixed random policy was estimated using the Bellman expectation equation.
 
+
 ---
 
 ## Inference
 
 
-- The iterative policy evaluation algorithm successfully converged in 54 iterations and estimated the state-value function for the FrozenLake-v1 environment under a fixed random policy. 
-- The computed 4 × 4 value grid shows that states closer to the goal have higher expected returns, with the maximum state value of approximately 0.4336, while terminal and hole states have a value of 0.
-- This confirms that the Bellman expectation equation was correctly applied to evaluate the expected long-term reward of each state under the given policy.
+The iterative policy evaluation algorithm successfully converged in 54 iterations and estimated the state-value function for the FrozenLake-v1 environment under a fixed random policy.
 
+The computed 4 × 4 value grid shows that states closer to the goal have higher expected returns, with the maximum state value of approximately 0.4336, while terminal and hole states have a value of 0.
+
+This confirms that the Bellman expectation equation was correctly applied to evaluate the expected long-term reward of each state under the given policy.
 
 
 
